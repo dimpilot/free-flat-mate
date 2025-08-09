@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Συγκατοικία - Βρες Σπίτι!</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; }
+    button, input { padding: 8px; margin: 5px; }
+    #map { height: 300px; width: 100%; border: 1px solid #ccc; }
+  </style>
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <h1>Βρες Συγκάτοικο!</h1>
+
+  <!-- Login Form -->
+  <div id="auth">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Κωδικός">
+    <button onclick="login()">Σύνδεση</button>
+    <button onclick="loginWithGoogle()">Σύνδεση με Google</button>
+  </div>
+
+  <!-- Post Listing Form -->
+  <div id="post" style="display: none;">
+    <input type="text" id="title" placeholder="Τίτλος">
+    <input type="number" id="price" placeholder="Τιμή">
+    <button onclick="postListing()">Δημοσίευση</button>
+  </div>
+
+  <!-- Map -->
+  <div id="map"></div>
+
+  <!-- Listings -->
+  <div id="listings"></div>
+
+  <script>
+    // Firebase Config (αντικατέστησε με τα δικά σου)
+    const firebaseConfig = {
+      apiKey: "AIzaSyYOUR_API_KEY",
+      authDomain: "your-project.firebaseapp.com",
+      projectId: "your-project",
+      storageBucket: "your-project.appspot.com",
+      messagingSenderId: "123456789",
+      appId: "1:123456789:web:YOUR_APP_ID"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // Google Maps (πρόσθεσε το API key σου)
+    function initMap() {
+      const map = new google.maps.Map(document.getElementById("map"), {
+        center: { lat: 37.9838, lng: 23.7275 }, // Αθήνα
+        zoom: 12
+      });
+    }
+
+    // Login με Email/Password
+    function login() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      auth.signInWithEmailAndPassword(email, password)
+        .then(() => alert("Επιτυχής σύνδεση!"))
+        .catch(error => alert("Λάθος: " + error.message));
+    }
+
+    // Login με Google
+    function loginWithGoogle() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider)
+        .then(() => alert("Επιτυχής σύνδεση!"))
+        .catch(error => alert("Λάθος: " + error.message));
+    }
+
+    // Δημοσίευση αγγελίας
+    function postListing() {
+      const title = document.getElementById("title").value;
+      const price = document.getElementById("price").value;
+      db.collection("listings").add({ title, price })
+        .then(() => alert("Αγγελία δημοσιεύτηκε!"))
+        .catch(error => alert("Λάθος: " + error.message));
+    }
+
+    // Φόρτωση αγγελιών
+    db.collection("listings").onSnapshot(snapshot => {
+      const listingsDiv = document.getElementById("listings");
+      listingsDiv.innerHTML = "";
+      snapshot.forEach(doc => {
+        listingsDiv.innerHTML += `<p>${doc.data().title} - ${doc.data().price}€</p>`;
+      });
+    });
+
+    // Load Google Maps API
+    const script = document.createElement("script");
+    script.src = `https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_KEY&callback=initMap`;
+    document.head.appendChild(script);
+  </script>
+</body>
+</html>
